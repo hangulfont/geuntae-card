@@ -431,7 +431,7 @@ function renderPunch() {
     if (hw) setBtn(bi, "done", "특근", `${HOLIDAYS[k] || (isOffDay(k) ? "주말" : "평일")} · 퇴근을 누르면 자동 기록`);
     else if (e.out) setBtn(bi, "done", `출근 ${autoIn(e, std)}`, e.type === "am" ? "오전반차 · 퇴근 때 기록됨" : "퇴근 때 기록됨");
     else setBtn(bi, "done", "출근", `퇴근을 누르면 ${autoIn(e, std)} 출근으로 기록`);
-    if (e.out) setBtn(bo, "done", e.out, hw ? `특근 ${fmtH(e.hw || 0)}시간 · 눌러서 수정` : `잔업 ${fmtH(e.ot || 0)}시간 · 눌러서 수정`);
+    if (e.out) setBtn(bo, "done", e.out, hw ? `특근 ${fmtH(e.hw || 0)}시간 · 수정은 달력에서` : `잔업 ${fmtH(e.ot || 0)}시간 · 수정은 달력에서`);
     else setBtn(bo, "out", "퇴근", "자동계산 입력");
   }
   bi.disabled = true;
