@@ -428,11 +428,11 @@ function renderPunch() {
   else {
     const hw = e.type === "holiday" || (!e.type && isOffDay(k));
     // 출근은 자동 처리 (버튼 비활성)
-    if (hw) setBtn(bi, "done", "특근", `${HOLIDAYS[k] || (isOffDay(k) ? "주말" : "평일")} · 퇴근 때 출근시각 입력`);
+    if (hw) setBtn(bi, "done", "특근", `${HOLIDAYS[k] || (isOffDay(k) ? "주말" : "평일")} · 퇴근을 누르면 자동 기록`);
     else if (e.out) setBtn(bi, "done", `출근 ${autoIn(e, std)}`, e.type === "am" ? "오전반차 · 퇴근 때 기록됨" : "퇴근 때 기록됨");
     else setBtn(bi, "done", "출근", `퇴근을 누르면 ${autoIn(e, std)} 출근으로 기록`);
     if (e.out) setBtn(bo, "done", e.out, hw ? `특근 ${fmtH(e.hw || 0)}시간 · 눌러서 수정` : `잔업 ${fmtH(e.ot || 0)}시간 · 눌러서 수정`);
-    else setBtn(bo, "out", "퇴근", hw ? "특근 시간 입력" : e.type === "pm" ? "오후반차 · 퇴근 기록" : "누르면 퇴근·잔업 기록");
+    else setBtn(bo, "out", "퇴근", "자동계산 입력");
   }
   bi.disabled = true;
   // 연봉직: 출근 버튼 대신 이번 달 주차별 40h·52h 초과 시간과 월 40h 초과 합계
@@ -678,43 +678,19 @@ function otPicker(container, init, onChange, disabled, label = "잔업 시간", 
   return { set(v) { val = v; sync(); } };
 }
 
+// 퇴근 버튼: 누르는 시각 기준으로 잔업·특근을 계산해 바로 기록 (수정은 달력에서 날짜를 눌러서)
 function openCheckout() {
-  const uid = S.myId, k = dkey(new Date()), std = stdOf(uid), nowT = hm(new Date());
+  const uid = S.myId, k = dkey(new Date()), std = stdOf(uid), out = hm(new Date());
   const cur = docOf(uid).days[k] || {};
   // 출근은 자동: 정규 출근 시각(오전반차는 13:00), 주말·공휴일은 특근
   const e = { ...cur, type: cur.type || (isOffDay(k) ? "holiday" : "work"), in: autoIn(cur, std) };
   const hwDay = e.type === "holiday";
-  // 잔업불가인 날은 잔업 0 고정 (특근은 해당 없음)
-  const noOT = !!e.noOT && !hwDay;
-  const calc = (inT, outT) => hwDay ? holidayHours(inT, outT, std) : (e.type === "pm" || noOT ? 0 : suggestOT(outT, std));
-  let val = e.out ? (hwDay ? e.hw || 0 : e.ot || 0) : calc(e.in, nowT);
-  sheet((sh) => {
-    sh.append(el("h3", null, hwDay ? `특근 퇴근 · ${HOLIDAYS[k] || (isOffDay(k) ? "주말" : "평일")}` : "퇴근 기록"),
-      el("p", "hint", hwDay ? "출근~퇴근 시간에서 점심·휴게를 빼고 30분 단위로 특근 시간을 계산했습니다." : noOT ? "오늘은 잔업불가로 표시되어 잔업 없이 퇴근만 기록합니다." : e.type === "pm" ? "오후반차 퇴근입니다. 퇴근 시각을 확인하고 저장하세요." : `잔업은 ${std.otStart}부터 30분 단위로 계산합니다.`));
-    const two = el("div", "two");
-    two.append(field("co-in", "출근", "time", e.in || std.start), field("co-out", "퇴근", "time", e.out || nowT));
-    sh.append(two);
-    const box = el("div", "field"); const pick = otPicker(box, val, (v) => { val = v; }, false, hwDay ? "특근 시간" : "잔업 시간", hwDay ? HW_CHIPS : OT_CHIPS);
-    const sug = el("div", "suggest");
-    box.hidden = sug.hidden = noOT;
-    sh.append(box, sug);
-    const updSug = () => {
-      const s = calc($("#co-in").value, $("#co-out").value);
-      sug.textContent = hwDay ? `계산된 특근: ${fmtH(s)}시간` : `${std.otStart} 이후 ${$("#co-out").value} 퇴근 → 잔업 ${fmtH(s)}시간 (30분 단위)`;
-      return s;
-    };
-    updSug();
-    ["#co-in", "#co-out"].forEach((id) => $(id).addEventListener("change", () => pick.set(updSug())));
-    sh.append(field("co-note", "메모 (선택)", "text", e.note || "", { placeholder: "예: 설비 점검으로 연장" }));
-    const act = el("div", "sheet-actions");
-    act.append(btn("ghost", "취소", closeSheet), btn("primary", "퇴근 저장", () => {
-      const base = { ...e, type: e.type || "work", in: $("#co-in").value || e.in, out: $("#co-out").value, note: $("#co-note").value.trim() };
-      if (hwDay) { base.hw = val; delete base.ot; } else { base.ot = val; delete base.hw; }
-      const entry = clean(base);
-      saveDay(uid, k, entry); closeSheet(); toast(`퇴근 ${entry.out} · ${hwDay ? "특근" : "잔업"} ${fmtH(val)}시간 저장됨`);
-    }));
-    sh.append(act);
-  });
+  const base = { ...e, out };
+  let val;
+  if (hwDay) { val = holidayHours(e.in, out, std); base.hw = val; delete base.ot; }
+  else { val = e.type === "pm" || e.noOT ? 0 : suggestOT(out, std); base.ot = val; delete base.hw; }
+  saveDay(uid, k, clean(base));
+  toast(`퇴근 ${out} · ${hwDay ? "특근" : "잔업"} ${fmtH(val)}시간 기록됨`);
 }
 
 function openDay(uid, k) {
