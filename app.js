@@ -496,12 +496,13 @@ function dayHours(e, k) {
   if (e.type === "am" || e.type === "pm") return e.out ? 8 + (e.ot || 0) : k < dkey(new Date()) ? 8 : 0;
   return e.out ? 8 + (e.ot || 0) : 0;
 }
-// 그 달의 주(월~일)마다 합계·40h 초과·52h 초과. 그 달 평일(월~금)이 하루라도 있는 주만, 첫 주가 1주차.
+// 그 달의 주(월~일)마다 합계·40h 초과·52h 초과. 달에 걸친 주는 한 달에만 넣음: 그 주의 목요일이 있는 달(7일 중 4일 이상이 든 달)에 속함. 그 달 첫 주가 1주차.
 function weekStats(uid, y, m) {
   const last = new Date(y, m + 1, 0), weeks = [];
   const dd = docOf(uid).days, rec = Object.keys(dd).filter((k) => dd[k]), firstKey = rec.length ? rec.reduce((a, b) => (a < b ? a : b)) : null;
-  let d = new Date(y, m, 1); while (d.getDay() === 0 || d.getDay() === 6) d = new Date(y, m, d.getDate() + 1); // 그 달 첫 평일
-  for (let ws = new Date(y, m, d.getDate() - ((d.getDay() + 6) % 7)); ws <= last; ws = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 7)) {
+  const first = new Date(y, m, 1);
+  for (let ws = new Date(y, m, 1 - ((first.getDay() + 6) % 7)); ws <= last; ws = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 7)) {
+    if (new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 3).getMonth() !== m) continue; // 목요일이 다른 달이면 그 달 주
     let h = 0;
     for (let i = 0; i < 7; i++) { const k = dkey(new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + i)); h += dayHours(effDay(uid, k, docOf(uid).days[k]), k); }
     const we = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 6);
