@@ -449,8 +449,9 @@ function renderPunch() {
     const weeks = weekStats(uid, now.getFullYear(), now.getMonth());
     wb.append(el("span", "wh", `${now.getMonth() + 1}월 주간`), el("span", "wh r", "40h 초과"), el("span", "wh r", "52h 초과"));
     weeks.forEach((w, i) => {
-      const wk = el("span", "wk", `${i + 1}주`); wk.title = w.range; wk.append(el("small", null, `${fmtH(w.h)}h`));
-      wb.append(wk, el("b", w.o40 ? null : "z", `${fmtH(w.o40)}h`), el("b", w.o52 ? "x" : "z", `${fmtH(w.o52)}h`));
+      const wk = el("span", "wk", `${i + 1}주`); wk.title = w.range; wk.append(el("small", null, w.future ? "—" : `${fmtH(w.h)}h`));
+      // 아직 시작하지 않은 주는 0h가 아니라 —
+      wb.append(wk, el("b", w.future || !w.o40 ? "z" : null, w.future ? "—" : `${fmtH(w.o40)}h`), el("b", w.future || !w.o52 ? "z" : "x", w.future ? "—" : `${fmtH(w.o52)}h`));
     });
     const tot = el("div", "wt"); tot.append(el("span", null, "월 40h 초과 합계"), el("b", null, `${fmtH(weeks.reduce((a, w) => a + w.o40, 0))}h`));
     wb.append(tot);
@@ -488,7 +489,7 @@ function shortName(n) {
 // 하루 근무시간: 연차 8h, 반차는 반은 휴가로 인정해 8h + 잔업, 근무 8h + 잔업, 토·일·공휴일은 특근 시간만.
 // 퇴근 안 찍은 지난 평일은 effDay로 정규 근무(8h), 지난 반차도 8h. 오늘은 퇴근을 찍어야 포함.
 function dayHours(e, k) {
-  if (!e) return 0;
+  if (!e || k > dkey(new Date())) return 0; // 아직 오지 않은 날은 미리 정해 둔 연차·반차·특근이 있어도 근무시간에 넣지 않음
   if (e.type === "leave") return 8;
   if (e.type === "holiday") return e.hw || 0;
   if (e.type === "am" || e.type === "pm") return e.out ? 8 + (e.ot || 0) : k < dkey(new Date()) ? 8 : 0;
@@ -502,7 +503,7 @@ function weekStats(uid, y, m) {
     let h = 0;
     for (let i = 0; i < 7; i++) { const k = dkey(new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + i)); h += dayHours(effDay(uid, k, docOf(uid).days[k]), k); }
     const we = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 6);
-    weeks.push({ h, o40: Math.max(0, h - 40), o52: Math.max(0, h - 52), range: `${ws.getMonth() + 1}/${ws.getDate()}~${we.getMonth() + 1}/${we.getDate()}` });
+    weeks.push({ h, o40: Math.max(0, h - 40), o52: Math.max(0, h - 52), future: dkey(ws) > dkey(new Date()), range: `${ws.getMonth() + 1}/${ws.getDate()}~${we.getMonth() + 1}/${we.getDate()}` });
   }
   return weeks;
 }
