@@ -452,7 +452,8 @@ function renderPunch() {
     weeks.forEach((w, i) => {
       const dash = w.future || w.none; // 아직 시작하지 않았거나 기록이 시작되기 전의 주는 0h가 아니라 —
       const wk = el("span", "wk", `${i + 1}주`); wk.title = w.range; wk.append(el("small", null, dash ? "—" : `${fmtH(w.h)}h`));
-      wb.append(wk, el("b", dash || !w.o40 ? "z" : null, dash ? "—" : `${fmtH(w.o40)}h`), el("b", dash || !w.o52 ? "z" : "x", dash ? "—" : `${fmtH(w.o52)}h`));
+      // 40h·52h 초과 시간이 생긴 주는 월 합계와 같은 진한 빨강 깜빡임
+      wb.append(wk, el("b", dash || !w.o40 ? "z" : "over", dash ? "—" : `${fmtH(w.o40)}h`), el("b", dash || !w.o52 ? "z" : "over", dash ? "—" : `${fmtH(w.o52)}h`));
     });
     const totH = weeks.reduce((a, w) => a + w.o40, 0);
     // 월 합계가 40시간을 넘으면 진한 빨강으로 깜빡임 (정확히 40시간은 해당 없음)
