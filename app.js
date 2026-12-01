@@ -454,7 +454,9 @@ function renderPunch() {
       const wk = el("span", "wk", `${i + 1}주`); wk.title = w.range; wk.append(el("small", null, dash ? "—" : `${fmtH(w.h)}h`));
       wb.append(wk, el("b", dash || !w.o40 ? "z" : null, dash ? "—" : `${fmtH(w.o40)}h`), el("b", dash || !w.o52 ? "z" : "x", dash ? "—" : `${fmtH(w.o52)}h`));
     });
-    const tot = el("div", "wt"); tot.append(el("span", null, "월 40h 초과 합계"), el("b", null, `${fmtH(weeks.reduce((a, w) => a + w.o40, 0))}h`));
+    const totH = weeks.reduce((a, w) => a + w.o40, 0);
+    // 월 합계가 40시간을 넘으면 진한 빨강으로 깜빡임 (정확히 40시간은 해당 없음)
+    const tot = el("div", "wt"); tot.append(el("span", null, "월 40h 초과 합계"), el("b", totH > 40 ? "over" : null, `${fmtH(totH)}h`));
     wb.append(tot);
   }
   bo.disabled = fullLeave;

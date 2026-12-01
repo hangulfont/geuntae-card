@@ -347,6 +347,11 @@ html.standalone{padding-top:calc(env(safe-area-inset-top,0px) + 4px)}
 .weekbox b.x{color:var(--hw)}
 .weekbox .wt{grid-column:1/-1;display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:3px;padding-top:3px;font-weight:700}
 .weekbox .wt b{color:var(--ot)}
+/* 월 40h 초과 합계가 40시간을 넘으면: 진한 빨강·굵게·깜빡임 (모션 줄이기 설정이면 깜빡임 없이 빨강만) */
+.weekbox .wt b.over{color:#e00000;font-weight:800;animation:overblink 1s steps(1,end) infinite}
+@keyframes overblink{0%{opacity:1}50%{opacity:.15}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .weekbox .wt b.over{color:#ff3b3b}}
+:root[data-theme="dark"] .weekbox .wt b.over{color:#ff3b3b}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 /* ---- 사람별 이름·잔업 칩 (달력 한눈에 보기) ---- */
 body{word-break:keep-all}
