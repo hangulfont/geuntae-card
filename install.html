@@ -8,15 +8,20 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<script>/* 화면 모드(자동/라이트/다크): 화면이 그려지기 전에 적용해 깜빡임 방지 */
+try{var t=localStorage.getItem("geuntae-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 :root{
   --bg:#f3f5f4; --surface:#ffffff; --surface-2:#e8ecea; --line:#d3dad7;
   --fg:#17211e; --muted:#5d6b66; --in:#0f6b5c; --in-soft:#d7ece7; --ios:#007aff; --and:#1a73e8;
   --font:"IBM Plex Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif; color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root{
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#111816; --surface:#19221f; --surface-2:#222d2a; --line:#33403c;
   --fg:#e6ece9; --muted:#9aa8a3; --in:#4fc0a8; --in-soft:#173a33; --ios:#4da3ff; --and:#8ab4f8; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111816; --surface:#19221f; --surface-2:#222d2a; --line:#33403c;
+  --fg:#e6ece9; --muted:#9aa8a3; --in:#4fc0a8; --in-soft:#173a33; --ios:#4da3ff; --and:#8ab4f8; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}

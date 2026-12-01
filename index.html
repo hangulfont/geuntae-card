@@ -12,6 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="근태카드">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<script>/* 화면 모드(자동/라이트/다크): 화면이 그려지기 전에 적용해 깜빡임 방지 */
+try{var t=localStorage.getItem("geuntae-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 /* Layout: one-column time-card app — calendar on top, punch card below; team tab = shared overtime calendar + table */
 :root{
@@ -29,13 +31,20 @@
   --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
   --r:12px; color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root{
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#111816; --surface:#19221f; --surface-2:#222d2a; --line:#33403c;
   --fg:#e6ece9; --muted:#9aa8a3;
   --in:#4fc0a8; --in-soft:#173a33; --out:#8fa9e8; --out-soft:#1d2840;
   --ot:#f0a24f; --ot-soft:#3b2a17; --leave:#c69be6; --leave-soft:#2f2340;
   --sun:#ff7d72; --sat:#82a8f5; --hw:#ff8fa3; --hw-soft:#3d1e26;
   --p0:#5c9dff; --p1:#ffe14d; --p2:#4fd06a; --p3:#c58bff; --p4:#ff7a29; --p5:#c9d1d9; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111816; --surface:#19221f; --surface-2:#222d2a; --line:#33403c;
+  --fg:#e6ece9; --muted:#9aa8a3;
+  --in:#4fc0a8; --in-soft:#173a33; --out:#8fa9e8; --out-soft:#1d2840;
+  --ot:#f0a24f; --ot-soft:#3b2a17; --leave:#c69be6; --leave-soft:#2f2340;
+  --sun:#ff7d72; --sat:#82a8f5; --hw:#ff8fa3; --hw-soft:#3d1e26;
+  --p0:#5c9dff; --p1:#ffe14d; --p2:#4fd06a; --p3:#c58bff; --p4:#ff7a29; --p5:#c9d1d9; color-scheme:dark}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
