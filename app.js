@@ -796,10 +796,26 @@ function openDay(uid, k) {
   });
 }
 
+// 화면 모드: 자동(기기 설정을 따라감) / 라이트 / 다크. 이 기기(브라우저)에만 저장됨
+const THEME_KEY = "geuntae-theme";
+const getTheme = () => { try { const t = localStorage.getItem(THEME_KEY); return t === "light" || t === "dark" ? t : "auto"; } catch (_) { return "auto"; } };
+function setTheme(t) {
+  const r = document.documentElement;
+  if (t === "light" || t === "dark") r.setAttribute("data-theme", t); else r.removeAttribute("data-theme");
+  try { if (t === "auto") localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, t); } catch (_) {}
+}
 function openSettings() {
   const uid = S.myId, doc = docOf(uid), std = stdOf(uid);
   sheet((sh) => {
     sh.append(el("h3", null, "내 설정"), el("p", "hint", "잔업은 잔업 시작 시각부터 퇴근까지 30분 단위로 계산합니다. 점심 12:00~13:00 고정."));
+    // 화면 모드는 누르는 즉시 적용·저장 (저장 버튼 필요 없음)
+    const tf = el("div", "field"); tf.append(el("div", "flabel", "화면 모드 (이 기기)"));
+    const tcs = el("div", "chips types");
+    [["auto", "자동"], ["light", "라이트"], ["dark", "다크"]].forEach(([v, l]) => {
+      const b = btn(null, l, () => { setTheme(v); tcs.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); });
+      b.setAttribute("aria-pressed", v === getTheme()); tcs.append(b);
+    });
+    tf.append(tcs); sh.append(tf);
     sh.append(field("st-nick", S.isAdmin ? "표시 이름 (달력·팀 현황에 보이는 이름)" : "표시 이름 (변경은 관리자에게 요청)", "text", doc.nick, { placeholder: "예: 김상주", maxlength: "20", disabled: !S.isAdmin }));
     const two = el("div", "two"); two.append(field("st-start", "정규 출근", "time", std.start), field("st-end", "정규 퇴근", "time", std.end)); sh.append(two);
     sh.append(field("st-ot", "잔업 시작", "time", std.otStart));
