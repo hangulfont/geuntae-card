@@ -446,12 +446,13 @@ function renderPunch() {
   bi.hidden = salaried; wb.hidden = !salaried;
   if (salaried) {
     wb.innerHTML = "";
-    const weeks = weekStats(uid, now.getFullYear(), now.getMonth());
-    wb.append(el("span", "wh", `${now.getMonth() + 1}월 주간`), el("span", "wh r", "40h 초과"), el("span", "wh r", "52h 초과"));
+    // 달력에서 보고 있는 달의 주간표 (달을 넘기면 그 달 계산이 보임)
+    const vm = S.month, weeks = weekStats(uid, vm.getFullYear(), vm.getMonth());
+    wb.append(el("span", "wh", `${vm.getMonth() + 1}월 주간`), el("span", "wh r", "40h 초과"), el("span", "wh r", "52h 초과"));
     weeks.forEach((w, i) => {
-      const wk = el("span", "wk", `${i + 1}주`); wk.title = w.range; wk.append(el("small", null, w.future ? "—" : `${fmtH(w.h)}h`));
-      // 아직 시작하지 않은 주는 0h가 아니라 —
-      wb.append(wk, el("b", w.future || !w.o40 ? "z" : null, w.future ? "—" : `${fmtH(w.o40)}h`), el("b", w.future || !w.o52 ? "z" : "x", w.future ? "—" : `${fmtH(w.o52)}h`));
+      const dash = w.future || w.none; // 아직 시작하지 않았거나 기록이 시작되기 전의 주는 0h가 아니라 —
+      const wk = el("span", "wk", `${i + 1}주`); wk.title = w.range; wk.append(el("small", null, dash ? "—" : `${fmtH(w.h)}h`));
+      wb.append(wk, el("b", dash || !w.o40 ? "z" : null, dash ? "—" : `${fmtH(w.o40)}h`), el("b", dash || !w.o52 ? "z" : "x", dash ? "—" : `${fmtH(w.o52)}h`));
     });
     const tot = el("div", "wt"); tot.append(el("span", null, "월 40h 초과 합계"), el("b", null, `${fmtH(weeks.reduce((a, w) => a + w.o40, 0))}h`));
     wb.append(tot);
@@ -498,12 +499,13 @@ function dayHours(e, k) {
 // 그 달의 주(월~일)마다 합계·40h 초과·52h 초과. 그 달 평일(월~금)이 하루라도 있는 주만, 첫 주가 1주차.
 function weekStats(uid, y, m) {
   const last = new Date(y, m + 1, 0), weeks = [];
+  const dd = docOf(uid).days, rec = Object.keys(dd).filter((k) => dd[k]), firstKey = rec.length ? rec.reduce((a, b) => (a < b ? a : b)) : null;
   let d = new Date(y, m, 1); while (d.getDay() === 0 || d.getDay() === 6) d = new Date(y, m, d.getDate() + 1); // 그 달 첫 평일
   for (let ws = new Date(y, m, d.getDate() - ((d.getDay() + 6) % 7)); ws <= last; ws = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 7)) {
     let h = 0;
     for (let i = 0; i < 7; i++) { const k = dkey(new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + i)); h += dayHours(effDay(uid, k, docOf(uid).days[k]), k); }
     const we = new Date(ws.getFullYear(), ws.getMonth(), ws.getDate() + 6);
-    weeks.push({ h, o40: Math.max(0, h - 40), o52: Math.max(0, h - 52), future: dkey(ws) > dkey(new Date()), range: `${ws.getMonth() + 1}/${ws.getDate()}~${we.getMonth() + 1}/${we.getDate()}` });
+    weeks.push({ h, o40: Math.max(0, h - 40), o52: Math.max(0, h - 52), future: dkey(ws) > dkey(new Date()), none: !firstKey || dkey(we) < firstKey, range: `${ws.getMonth() + 1}/${ws.getDate()}~${we.getMonth() + 1}/${we.getDate()}` });
   }
   return weeks;
 }
