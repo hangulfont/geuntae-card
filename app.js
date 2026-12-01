@@ -448,12 +448,13 @@ function renderPunch() {
     wb.innerHTML = "";
     // 달력에서 보고 있는 달의 주간표 (달을 넘기면 그 달 계산이 보임)
     const vm = S.month, weeks = weekStats(uid, vm.getFullYear(), vm.getMonth());
-    wb.append(el("span", "wh", `${vm.getMonth() + 1}월 주간`), el("span", "wh r", "40h 초과"), el("span", "wh r", "52h 초과"));
+    // 그 칸에 초과 시간이 하나라도 있으면 제목 글자(40h 초과 / 52h 초과)가 진한 빨강으로 깜빡임. 칸 안의 시간 숫자는 깜빡이지 않음
+    const any40 = weeks.some((w) => w.o40 > 0), any52 = weeks.some((w) => w.o52 > 0);
+    wb.append(el("span", "wh", `${vm.getMonth() + 1}월 주간`), el("span", "wh r" + (any40 ? " over" : ""), "40h 초과"), el("span", "wh r" + (any52 ? " over" : ""), "52h 초과"));
     weeks.forEach((w, i) => {
       const dash = w.future || w.none; // 아직 시작하지 않았거나 기록이 시작되기 전의 주는 0h가 아니라 —
       const wk = el("span", "wk", `${i + 1}주`); wk.title = w.range; wk.append(el("small", null, dash ? "—" : `${fmtH(w.h)}h`));
-      // 40h·52h 초과 시간이 생긴 주는 월 합계와 같은 진한 빨강 깜빡임
-      wb.append(wk, el("b", dash || !w.o40 ? "z" : "over", dash ? "—" : `${fmtH(w.o40)}h`), el("b", dash || !w.o52 ? "z" : "over", dash ? "—" : `${fmtH(w.o52)}h`));
+      wb.append(wk, el("b", dash || !w.o40 ? "z" : null, dash ? "—" : `${fmtH(w.o40)}h`), el("b", dash || !w.o52 ? "z" : "x", dash ? "—" : `${fmtH(w.o52)}h`));
     });
     const totH = weeks.reduce((a, w) => a + w.o40, 0);
     // 월 합계가 40시간을 넘으면 진한 빨강으로 깜빡임 (정확히 40시간은 해당 없음)
